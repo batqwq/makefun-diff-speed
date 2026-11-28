@@ -24,12 +24,17 @@ MAKEFUN_INPUT_DIR=/input MAKEFUN_OUTPUT_DIR=/output node main.ts
 
 ## Measure
 
-Against the house baseline on the kit's practice set, 4 cases, CPU time, 7 rounds, median:
+Against the house baseline on the kit's practice set (4 cases), two ways, because they answer different questions:
 
-| implementation | median CPU |
-|---|---|
-| makefun-diff 1.0.0 | 610 ms |
-| this entry | 194 ms |
+| measurement | makefun-diff 1.0.0 | this entry | speedup |
+|---|---|---|---|
+| fresh process, wall-clock including startup | 750 ms | 320 ms | 2.34x |
+| fresh process, CPU net of the null-entry control | — | — | 2.39x |
+| same process, warm loop, CPU time (7-round median) | 610 ms | 194 ms | 3.14x |
+
+The harness times a fresh container net of a do-nothing control, so 2.39x is the number that applies to the contest; the 3.14x is what the algorithm saves once startup is out of the way.
+
+Memory: practice peaks at 178 MB. The layered-V table is capped at `MAX_CELLS`; past it the code falls back to a linear-memory path. On the drawn cases (edit distance up to ~4,400 observed) the cap is never reached, and the worst input the cap allows still completes inside the 1 GB sandbox.
 
 ## Licence
 
